@@ -1,0 +1,86 @@
+import Link from 'next/link';
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex">
+      {/* Sidebar Navigation */}
+      <aside className="w-64 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col justify-between hidden md:flex shrink-0">
+        <div className="p-6">
+          <div className="flex items-center space-x-3 mb-8">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-lg">
+              F
+            </div>
+            <div>
+              <h1 className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100">
+                FlowService
+              </h1>
+              <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">
+                FSM SaaS MVP
+              </p>
+            </div>
+          </div>
+
+          <nav className="space-y-1">
+            <Link
+              href="/dashboard"
+              className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+            >
+              <span>📊</span>
+              <span>Dashboard</span>
+            </Link>
+            <Link
+              href="/customers"
+              className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+            >
+              <span>👥</span>
+              <span>Customers</span>
+            </Link>
+            <Link
+              href="/jobs"
+              className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+            >
+              <span>📋</span>
+              <span>Service Requests</span>
+            </Link>
+            <Link
+              href="/technicians"
+              className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+            >
+              <span>🛠️</span>
+              <span>Technicians</span>
+            </Link>
+          </nav>
+        </div>
+
+        <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center font-bold text-xs">
+              AD
+            </div>
+            <div>
+              <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Admin Staff</p>
+              <p className="text-[10px] text-zinc-500">admin@fsm.com</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col min-w-0">
+        {/* Top bar for mobile & quick info */}
+        <header className="h-16 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-6 flex items-center justify-between md:justify-end">
+          <div className="md:hidden flex items-center space-x-2 font-bold text-blue-600">
+            <span>FlowService FSM</span>
+          </div>
+          <div className="flex items-center space-x-4">
+            <span className="inline-flex items-center px-2 py-1 rounded text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300">
+              Live Demo Ready
+            </span>
+          </div>
+        </header>
+
+        <div className="p-6 md:p-8 flex-1">{children}</div>
+      </main>
+    </div>
+  );
+}
