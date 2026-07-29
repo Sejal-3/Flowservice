@@ -42,6 +42,12 @@ enum InvoiceStatus {
   CANCELLED
 }
 
+enum ReminderStatus {
+  DUE
+  SCHEDULED
+  DISMISSED
+}
+
 model User {
   id         String      @id @default(uuid())
   name       String
@@ -53,17 +59,18 @@ model User {
 }
 
 model Customer {
-  id          String    @id @default(uuid())
+  id          String      @id @default(uuid())
   name        String
   phone       String
   email       String?
   address     String
-  serviceType String    // e.g. "RO Water Purifier", "AC Maintenance", "Plumbing"
+  serviceType String      // e.g. "RO Water Purifier", "AC Maintenance", "Plumbing"
   notes       String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
   jobs        Job[]
   invoices    Invoice[]
+  reminders   Reminder[]
 }
 
 model Technician {
@@ -102,7 +109,7 @@ model Job {
 
 model Invoice {
   id         String        @id @default(uuid())
-  number     String        @unique // e.g. INV-1001
+  number     String        @unique
   amount     Float
   tax        Float         @default(0.0)
   total      Float
@@ -118,4 +125,18 @@ model Invoice {
   paidAt     DateTime?
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
+}
+
+model Reminder {
+  id          String         @id @default(uuid())
+  serviceType String         // e.g. "RO Filter Replacement (6 Month)"
+  notes       String?
+  dueDate     DateTime
+  status      ReminderStatus @default(DUE)
+  
+  customerId  String
+  customer    Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 }
