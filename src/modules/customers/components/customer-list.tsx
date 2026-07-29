@@ -1,4 +1,5 @@
 import { Customer } from '../types';
+import Link from 'next/link';
 
 interface CustomerListProps {
   customers: (Customer & { _count?: { jobs: number } })[];
@@ -30,7 +31,9 @@ export function CustomerList({ customers }: CustomerListProps) {
             {customers.map((c) => (
               <tr key={c.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
                 <td className="px-6 py-4 font-semibold text-zinc-900 dark:text-zinc-100">
-                  {c.name}
+                  <Link href={`/customers/${c.id}`} className="text-blue-600 dark:text-blue-400 hover:underline font-bold">
+                    {c.name}
+                  </Link>
                   {c.notes && (
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 font-normal truncate max-w-xs">
                       {c.notes}
