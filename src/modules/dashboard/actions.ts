@@ -1,9 +1,12 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getTenantContext } from '@/lib/auth';
 
 export async function getDashboardStats() {
   try {
+    const { organizationId } = await getTenantContext();
+
     const [
       totalJobs,
       pendingJobs,
@@ -13,13 +16,14 @@ export async function getDashboardStats() {
       activeTechnicians,
       recentJobs,
     ] = await Promise.all([
-      db.job.count(),
-      db.job.count({ where: { status: 'PENDING' } }),
-      db.job.count({ where: { status: 'IN_PROGRESS' } }),
-      db.job.count({ where: { status: 'COMPLETED' } }),
-      db.customer.count(),
-      db.technician.count({ where: { status: { in: ['AVAILABLE', 'ON_JOB'] } } }),
+      db.job.count({ where: { organizationId } }),
+      db.job.count({ where: { organizationId, status: 'PENDING' } }),
+      db.job.count({ where: { organizationId, status: 'IN_PROGRESS' } }),
+      db.job.count({ where: { organizationId, status: 'COMPLETED' } }),
+      db.customer.count({ where: { organizationId } }),
+      db.technician.count({ where: { organizationId, status: { in: ['AVAILABLE', 'ON_JOB'] } } }),
       db.job.findMany({
+        where: { organizationId },
         take: 5,
         orderBy: { createdAt: 'desc' },
         include: {

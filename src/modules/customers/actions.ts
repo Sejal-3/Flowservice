@@ -1,11 +1,15 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getTenantContext } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 
 export async function getCustomers() {
   try {
+    const { organizationId } = await getTenantContext();
+
     const customers = await db.customer.findMany({
+      where: { organizationId },
       orderBy: { createdAt: 'desc' },
       include: {
         _count: {
@@ -22,8 +26,10 @@ export async function getCustomers() {
 
 export async function getCustomerById(id: string) {
   try {
-    const customer = await db.customer.findUnique({
-      where: { id },
+    const { organizationId } = await getTenantContext();
+
+    const customer = await db.customer.findFirst({
+      where: { id, organizationId },
       include: {
         jobs: {
           orderBy: { createdAt: 'desc' },
@@ -50,6 +56,8 @@ export async function getCustomerById(id: string) {
 }
 
 export async function createCustomer(formData: FormData) {
+  const { organizationId } = await getTenantContext();
+
   const name = formData.get('name') as string;
   const phone = formData.get('phone') as string;
   const email = formData.get('email') as string;
@@ -70,6 +78,7 @@ export async function createCustomer(formData: FormData) {
         address,
         serviceType,
         notes: notes || null,
+        organizationId,
       },
     });
 

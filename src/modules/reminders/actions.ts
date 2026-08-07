@@ -1,11 +1,15 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getTenantContext } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 
 export async function getReminders() {
   try {
+    const { organizationId } = await getTenantContext();
+
     const reminders = await db.reminder.findMany({
+      where: { organizationId },
       orderBy: { dueDate: 'asc' },
       include: {
         customer: true,
@@ -19,6 +23,8 @@ export async function getReminders() {
 }
 
 export async function createReminder(formData: FormData) {
+  const { organizationId } = await getTenantContext();
+
   const customerId = formData.get('customerId') as string;
   const serviceType = formData.get('serviceType') as string;
   const dueDateStr = formData.get('dueDate') as string;
@@ -36,6 +42,7 @@ export async function createReminder(formData: FormData) {
         dueDate: new Date(dueDateStr),
         notes: notes || null,
         status: 'DUE',
+        organizationId,
       },
     });
 
@@ -49,8 +56,10 @@ export async function createReminder(formData: FormData) {
 
 export async function convertReminderToJob(reminderId: string) {
   try {
-    const reminder = await db.reminder.findUnique({
-      where: { id: reminderId },
+    const { organizationId } = await getTenantContext();
+
+    const reminder = await db.reminder.findFirst({
+      where: { id: reminderId, organizationId },
       include: { customer: true },
     });
 
@@ -58,7 +67,6 @@ export async function convertReminderToJob(reminderId: string) {
       return { success: false, error: 'Reminder not found' };
     }
 
-    // 1. Create a service ticket for this customer
     const newJob = await db.job.create({
       data: {
         customerId: reminder.customerId,
@@ -68,10 +76,10 @@ export async function convertReminderToJob(reminderId: string) {
         priority: 'MEDIUM',
         status: 'PENDING',
         scheduledAt: new Date(),
+        organizationId,
       },
     });
 
-    // 2. Mark reminder as SCHEDULED
     await db.reminder.update({
       where: { id: reminderId },
       data: { status: 'SCHEDULED' },

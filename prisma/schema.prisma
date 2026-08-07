@@ -48,95 +48,131 @@ enum ReminderStatus {
   DISMISSED
 }
 
-model User {
-  id         String      @id @default(uuid())
-  name       String
-  email      String      @unique
-  role       UserRole    @default(ADMIN)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  technician Technician?
-}
-
-model Customer {
-  id          String      @id @default(uuid())
+model Organization {
+  id          String       @id @default(uuid())
   name        String
-  phone       String
-  email       String?
-  address     String
-  serviceType String      // e.g. "RO Water Purifier", "AC Maintenance", "Plumbing"
-  notes       String?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  slug        String       @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  
+  users       User[]
+  customers   Customer[]
+  technicians Technician[]
   jobs        Job[]
   invoices    Invoice[]
   reminders   Reminder[]
 }
 
+model User {
+  id             String       @id @default(uuid())
+  name           String
+  email          String       @unique
+  role           UserRole     @default(ADMIN)
+  
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  technician     Technician?
+}
+
+model Customer {
+  id             String       @id @default(uuid())
+  name           String
+  phone          String
+  email          String?
+  address        String
+  serviceType    String       // e.g. "RO Water Purifier", "AC Maintenance", "Plumbing"
+  notes          String?
+  
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  jobs           Job[]
+  invoices       Invoice[]
+  reminders      Reminder[]
+}
+
 model Technician {
-  id        String           @id @default(uuid())
-  userId    String           @unique
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name      String
-  phone     String
-  status    TechnicianStatus @default(AVAILABLE)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
-  jobs      Job[]
+  id             String           @id @default(uuid())
+  userId         String           @unique
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String
+  status         TechnicianStatus @default(AVAILABLE)
+  
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  jobs           Job[]
 }
 
 model Job {
-  id           String      @id @default(uuid())
-  title        String
-  description  String
-  serviceType  String      // e.g. "RO Filter Replacement"
-  priority     JobPriority @default(MEDIUM)
-  status       JobStatus   @default(PENDING)
+  id             String       @id @default(uuid())
+  title          String
+  description    String
+  serviceType    String       // e.g. "RO Filter Replacement"
+  priority       JobPriority  @default(MEDIUM)
+  status         JobStatus    @default(PENDING)
   
-  customerId   String
-  customer     Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   
-  technicianId String?
-  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  customerId     String
+  customer       Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
   
-  scheduledAt  DateTime?
-  completedAt  DateTime?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  technicianId   String?
+  technician     Technician?  @relation(fields: [technicianId], references: [id], onDelete: SetNull)
   
-  invoice      Invoice?
+  scheduledAt    DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  
+  invoice        Invoice?
 }
 
 model Invoice {
-  id         String        @id @default(uuid())
-  number     String        @unique
-  amount     Float
-  tax        Float         @default(0.0)
-  total      Float
-  status     InvoiceStatus @default(UNPAID)
+  id             String        @id @default(uuid())
+  number         String        @unique
+  amount         Float
+  tax            Float         @default(0.0)
+  total          Float
+  status         InvoiceStatus @default(UNPAID)
   
-  jobId      String        @unique
-  job        Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   
-  customerId String
-  customer   Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  jobId          String        @unique
+  job            Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
   
-  dueDate    DateTime
-  paidAt     DateTime?
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  customerId     String
+  customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  dueDate        DateTime
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 }
 
 model Reminder {
-  id          String         @id @default(uuid())
-  serviceType String         // e.g. "RO Filter Replacement (6 Month)"
-  notes       String?
-  dueDate     DateTime
-  status      ReminderStatus @default(DUE)
+  id             String         @id @default(uuid())
+  serviceType    String         // e.g. "RO Filter Replacement (6 Month)"
+  notes          String?
+  dueDate        DateTime
+  status         ReminderStatus @default(DUE)
   
-  customerId  String
-  customer    Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  customerId     String
+  customer       Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 }

@@ -1,11 +1,15 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getTenantContext } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 
 export async function getInvoices() {
   try {
+    const { organizationId } = await getTenantContext();
+
     const invoices = await db.invoice.findMany({
+      where: { organizationId },
       orderBy: { createdAt: 'desc' },
       include: {
         customer: true,
@@ -20,6 +24,8 @@ export async function getInvoices() {
 }
 
 export async function createInvoice(formData: FormData) {
+  const { organizationId } = await getTenantContext();
+
   const jobId = formData.get('jobId') as string;
   const amountStr = formData.get('amount') as string;
   const taxStr = formData.get('tax') as string;
@@ -33,8 +39,8 @@ export async function createInvoice(formData: FormData) {
   const total = amount + tax;
 
   try {
-    const job = await db.job.findUnique({
-      where: { id: jobId },
+    const job = await db.job.findFirst({
+      where: { id: jobId, organizationId },
       select: { customerId: true, title: true },
     });
 
@@ -42,11 +48,11 @@ export async function createInvoice(formData: FormData) {
       return { success: false, error: 'Job not found' };
     }
 
-    const count = await db.invoice.count();
+    const count = await db.invoice.count({ where: { organizationId } });
     const invoiceNumber = `INV-${1000 + count + 1}`;
 
     const dueDate = new Date();
-    dueDate.setDate(dueDate.getDate() + 14); // 14 days net payment
+    dueDate.setDate(dueDate.getDate() + 14);
 
     const invoice = await db.invoice.create({
       data: {
@@ -57,6 +63,7 @@ export async function createInvoice(formData: FormData) {
         jobId,
         customerId: job.customerId,
         dueDate,
+        organizationId,
       },
     });
 

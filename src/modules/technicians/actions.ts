@@ -1,10 +1,14 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getTenantContext } from '@/lib/auth';
 
 export async function getTechnicians() {
   try {
+    const { organizationId } = await getTenantContext();
+
     const technicians = await db.technician.findMany({
+      where: { organizationId },
       orderBy: { name: 'asc' },
     });
     return { success: true, data: technicians };

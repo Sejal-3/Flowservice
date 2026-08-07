@@ -1,12 +1,16 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getTenantContext } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { JobPriority, JobStatus } from '@prisma/client';
 
 export async function getJobs() {
   try {
+    const { organizationId } = await getTenantContext();
+
     const jobs = await db.job.findMany({
+      where: { organizationId },
       orderBy: { createdAt: 'desc' },
       include: {
         customer: true,
@@ -21,6 +25,8 @@ export async function getJobs() {
 }
 
 export async function createJob(formData: FormData) {
+  const { organizationId } = await getTenantContext();
+
   const customerId = formData.get('customerId') as string;
   const title = formData.get('title') as string;
   const description = formData.get('description') as string;
@@ -45,6 +51,7 @@ export async function createJob(formData: FormData) {
         status,
         technicianId: technicianId || null,
         scheduledAt: new Date(),
+        organizationId,
       },
     });
 
