@@ -1,4 +1,5 @@
 import { getTechnicians } from '@/modules/technicians/actions';
+import { AddTechnicianForm } from '@/modules/technicians/components/add-technician-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,9 +15,11 @@ export default async function TechniciansPage() {
             Field Technician Roster
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Track availability and active service workers
+            Track availability and onboard active field service workers
           </p>
         </div>
+
+        <AddTechnicianForm />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
