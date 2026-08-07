@@ -1,6 +1,7 @@
 'use client';
 
 import { InvoiceWithRelations } from '../types';
+import { WhatsAppButton } from '@/components/whatsapp-button';
 
 interface InvoiceDetailModalProps {
   invoice: InvoiceWithRelations;
@@ -12,6 +13,8 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
   const qrCodeUrl = invoice.upiUrl
     ? `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(invoice.upiUrl)}`
     : null;
+
+  const waInvoiceMessage = `Hello ${invoice.customer.name}, your GST Tax Invoice #${invoice.number} for ₹${invoice.total.toFixed(2)} (${invoice.job.title}) has been generated. You can pay instantly using UPI QR or link. Thank you for choosing FlowService!`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
@@ -26,12 +29,18 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
             <p className="text-xs text-zinc-500">Date: {new Date(invoice.createdAt).toLocaleDateString()}</p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
+            <WhatsAppButton
+              phone={invoice.customer.phone}
+              message={waInvoiceMessage}
+              label="Send via WhatsApp"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5"
+            />
             <button
               onClick={() => window.print()}
               className="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-xs font-semibold rounded-lg transition"
             >
-              🖨️ Print Invoice
+              🖨️ Print
             </button>
             <button
               onClick={onClose}

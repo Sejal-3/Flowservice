@@ -5,6 +5,7 @@ import { updateJobStatus, assignTechnician } from '../actions';
 import { Customer } from '@/modules/customers/types';
 import { Technician } from '@/modules/technicians/types';
 import { JobStatus, JobPriority } from '@prisma/client';
+import { WhatsAppButton } from '@/components/whatsapp-button';
 
 export interface JobWithRelations {
   id: string;
@@ -91,97 +92,103 @@ export function JobList({ jobs, technicians }: JobListProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-            {jobs.map((job) => (
-              <tr key={job.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
-                <td className="px-6 py-4">
-                  <div className="flex items-center space-x-2">
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100">{job.title}</span>
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] uppercase ${getPriorityBadge(job.priority)}`}>
-                      {job.priority}
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
-                    {job.description}
-                  </p>
-                </td>
+            {jobs.map((job) => {
+              const waMessage = `Hello ${job.customer.name}, update regarding your service request "${job.title}". Current Status: ${job.status.replace('_', ' ')}. Technician: ${job.technician ? job.technician.name : 'Dispatching soon'}. Thank you for choosing FlowService!`;
 
-                <td className="px-6 py-4">
-                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {job.customer.name}
-                  </div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {job.customer.phone} • {job.customer.address}
-                  </div>
-                </td>
-
-                <td className="px-6 py-4">
-                  {job.technician ? (
+              return (
+                <tr key={job.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
+                  <td className="px-6 py-4">
                     <div className="flex items-center space-x-2">
-                      <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs">
-                        {job.technician.name.charAt(0)}
-                      </div>
-                      <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                        {job.technician.name}
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100">{job.title}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] uppercase ${getPriorityBadge(job.priority)}`}>
+                        {job.priority}
                       </span>
                     </div>
-                  ) : (
-                    <select
-                      onChange={(e) => handleAssign(job.id, e.target.value)}
-                      defaultValue=""
-                      disabled={loadingId === job.id}
-                      className="px-2 py-1 text-xs border border-zinc-300 dark:border-zinc-700 rounded bg-amber-50 dark:bg-amber-950 text-amber-900 dark:text-amber-200 focus:outline-hidden"
-                    >
-                      <option value="" disabled>
-                        + Assign Tech
-                      </option>
-                      {technicians.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.name}
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
+                      {job.description}
+                    </p>
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <div className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      {job.customer.name}
+                    </div>
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                      {job.customer.phone} • {job.customer.address}
+                    </div>
+                  </td>
+
+                  <td className="px-6 py-4">
+                    {job.technician ? (
+                      <div className="flex items-center space-x-2">
+                        <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs">
+                          {job.technician.name.charAt(0)}
+                        </div>
+                        <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                          {job.technician.name}
+                        </span>
+                      </div>
+                    ) : (
+                      <select
+                        onChange={(e) => handleAssign(job.id, e.target.value)}
+                        defaultValue=""
+                        disabled={loadingId === job.id}
+                        className="px-2 py-1 text-xs border border-zinc-300 dark:border-zinc-700 rounded bg-amber-50 dark:bg-amber-950 text-amber-900 dark:text-amber-200 focus:outline-hidden"
+                      >
+                        <option value="" disabled>
+                          + Assign Tech
                         </option>
-                      ))}
-                    </select>
-                  )}
-                </td>
+                        {technicians.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </td>
 
-                <td className="px-6 py-4">
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadge(
-                      job.status
-                    )}`}
-                  >
-                    {job.status.replace('_', ' ')}
-                  </span>
-                </td>
-
-                <td className="px-6 py-4 text-right space-x-2">
-                  {job.status === 'PENDING' && (
-                    <button
-                      onClick={() => handleStatusChange(job.id, 'IN_PROGRESS')}
-                      disabled={loadingId === job.id}
-                      className="px-2.5 py-1 text-xs font-semibold bg-purple-600 text-white rounded hover:bg-purple-700 transition"
+                  <td className="px-6 py-4">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadge(
+                        job.status
+                      )}`}
                     >
-                      Start Work
-                    </button>
-                  )}
-
-                  {(job.status === 'ASSIGNED' || job.status === 'IN_PROGRESS') && (
-                    <button
-                      onClick={() => handleStatusChange(job.id, 'COMPLETED')}
-                      disabled={loadingId === job.id}
-                      className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded hover:bg-emerald-700 transition shadow-xs"
-                    >
-                      ✓ Mark Complete
-                    </button>
-                  )}
-
-                  {job.status === 'COMPLETED' && (
-                    <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                      Completed
+                      {job.status.replace('_', ' ')}
                     </span>
-                  )}
-                </td>
-              </tr>
-            ))}
+                  </td>
+
+                  <td className="px-6 py-4 text-right space-x-2">
+                    <WhatsAppButton phone={job.customer.phone} message={waMessage} label="WhatsApp" />
+
+                    {job.status === 'PENDING' && (
+                      <button
+                        onClick={() => handleStatusChange(job.id, 'IN_PROGRESS')}
+                        disabled={loadingId === job.id}
+                        className="px-2.5 py-1 text-xs font-semibold bg-purple-600 text-white rounded hover:bg-purple-700 transition"
+                      >
+                        Start Work
+                      </button>
+                    )}
+
+                    {(job.status === 'ASSIGNED' || job.status === 'IN_PROGRESS') && (
+                      <button
+                        onClick={() => handleStatusChange(job.id, 'COMPLETED')}
+                        disabled={loadingId === job.id}
+                        className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded hover:bg-emerald-700 transition shadow-xs"
+                      >
+                        ✓ Mark Complete
+                      </button>
+                    )}
+
+                    {job.status === 'COMPLETED' && (
+                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        Completed
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
