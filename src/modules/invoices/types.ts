@@ -6,9 +6,12 @@ export interface InvoiceWithRelations {
   id: string;
   number: string;
   amount: number;
-  tax: number;
+  hsnCode: string;
+  cgst: number;
+  sgst: number;
   total: number;
   status: InvoiceStatus;
+  upiUrl?: string | null;
   jobId: string;
   job: Job;
   customerId: string;

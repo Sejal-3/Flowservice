@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { markInvoicePaid } from '../actions';
 import { InvoiceWithRelations } from '../types';
+import { InvoiceDetailModal } from './invoice-detail-modal';
 
 interface InvoiceListProps {
   invoices: InvoiceWithRelations[];
@@ -10,6 +11,7 @@ interface InvoiceListProps {
 
 export function InvoiceList({ invoices }: InvoiceListProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceWithRelations | null>(null);
 
   async function handleMarkPaid(id: string) {
     setLoadingId(id);
@@ -31,29 +33,37 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-xs">
           <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-            Total Revenue Collected
+            Total Revenue Collected (₹)
           </span>
           <div className="mt-2 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
-            ${totalCollected.toFixed(2)}
+            ₹{totalCollected.toFixed(2)}
           </div>
           <p className="text-xs text-zinc-400 mt-1">Settled payments to date</p>
         </div>
 
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-xs">
           <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-            Outstanding Receivables
+            Outstanding Receivables (₹)
           </span>
           <div className="mt-2 text-3xl font-bold text-amber-600 dark:text-amber-400">
-            ${totalPending.toFixed(2)}
+            ₹{totalPending.toFixed(2)}
           </div>
-          <p className="text-xs text-zinc-400 mt-1">Unpaid customer invoices</p>
+          <p className="text-xs text-zinc-400 mt-1">Unpaid GST customer invoices</p>
         </div>
       </div>
+
+      {/* Invoice Detail Modal */}
+      {selectedInvoice && (
+        <InvoiceDetailModal
+          invoice={selectedInvoice}
+          onClose={() => setSelectedInvoice(null)}
+        />
+      )}
 
       {/* Invoice Table */}
       {invoices.length === 0 ? (
         <div className="p-8 text-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl">
-          <p className="text-sm text-zinc-500">No invoices issued yet. Generate your first invoice above!</p>
+          <p className="text-sm text-zinc-500">No invoices issued yet. Generate your first GST invoice above!</p>
         </div>
       ) : (
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden">
@@ -63,9 +73,9 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
                 <tr>
                   <th className="px-6 py-3">Invoice #</th>
                   <th className="px-6 py-3">Customer</th>
-                  <th className="px-6 py-3">Service Provided</th>
+                  <th className="px-6 py-3">Service & SAC</th>
                   <th className="px-6 py-3">Total Amount</th>
-                  <th className="px-6 py-3">Payment Status</th>
+                  <th className="px-6 py-3">Status</th>
                   <th className="px-6 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -84,11 +94,12 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
                     </td>
 
                     <td className="px-6 py-4 text-zinc-600 dark:text-zinc-300">
-                      {inv.job.title}
+                      <div>{inv.job.title}</div>
+                      <div className="text-[10px] text-zinc-400">SAC: {inv.hsnCode}</div>
                     </td>
 
                     <td className="px-6 py-4 font-bold text-zinc-900 dark:text-zinc-100">
-                      ${inv.total.toFixed(2)}
+                      ₹{inv.total.toFixed(2)}
                     </td>
 
                     <td className="px-6 py-4">
@@ -103,19 +114,22 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
                       </span>
                     </td>
 
-                    <td className="px-6 py-4 text-right">
-                      {inv.status === 'UNPAID' ? (
+                    <td className="px-6 py-4 text-right space-x-2">
+                      <button
+                        onClick={() => setSelectedInvoice(inv)}
+                        className="px-2.5 py-1 text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded transition"
+                      >
+                        📄 View Tax Invoice
+                      </button>
+
+                      {inv.status === 'UNPAID' && (
                         <button
                           onClick={() => handleMarkPaid(inv.id)}
                           disabled={loadingId === inv.id}
-                          className="px-3 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded shadow-xs transition"
+                          className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded shadow-xs transition"
                         >
                           Mark Paid
                         </button>
-                      ) : (
-                        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                          Paid on {inv.paidAt ? new Date(inv.paidAt).toLocaleDateString() : 'N/A'}
-                        </span>
                       )}
                     </td>
                   </tr>

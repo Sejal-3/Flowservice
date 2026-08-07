@@ -101,12 +101,14 @@ export async function exportInvoicesCSV() {
     include: { customer: true },
   });
 
-  const headers = ['Invoice Number', 'Customer', 'Amount', 'Tax', 'Total', 'Status', 'Due Date', 'Paid Date'];
+  const headers = ['Invoice Number', 'Customer', 'SAC Code', 'Base Amount', 'CGST', 'SGST', 'Total Amount (INR)', 'Status', 'Due Date', 'Paid Date'];
   const rows = invoices.map((i) => [
     i.number,
     `"${i.customer.name}"`,
+    i.hsnCode,
     i.amount,
-    i.tax,
+    i.cgst,
+    i.sgst,
     i.total,
     i.status,
     i.dueDate.toISOString(),
