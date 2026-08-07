@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createCustomer } from '../actions';
+import { toast } from 'sonner';
 
 interface AddCustomerFormProps {
   onSuccess?: () => void;
@@ -10,22 +11,21 @@ interface AddCustomerFormProps {
 export function AddCustomerForm({ onSuccess }: AddCustomerFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
-    setError('');
 
     const formData = new FormData(e.currentTarget);
     const result = await createCustomer(formData);
 
     setLoading(false);
     if (result.success) {
+      toast.success('Customer profile saved successfully!');
       setIsOpen(false);
       if (onSuccess) onSuccess();
     } else {
-      setError(result.error || 'Something went wrong');
+      toast.error(result.error || 'Failed to save customer');
     }
   }
 
@@ -53,12 +53,6 @@ export function AddCustomerForm({ onSuccess }: AddCustomerFormProps) {
               </button>
             </div>
 
-            {error && (
-              <div className="p-3 bg-red-100 border border-red-300 text-red-700 text-xs rounded-md">
-                {error}
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
@@ -82,7 +76,7 @@ export function AddCustomerForm({ onSuccess }: AddCustomerFormProps) {
                     type="text"
                     name="phone"
                     required
-                    placeholder="+1 555-0199"
+                    placeholder="+91 98765 43210"
                     className="w-full px-3 py-2 text-sm border border-zinc-300 dark:border-zinc-700 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
                 </div>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { createJob } from '../actions';
 import { Customer } from '@/modules/customers/types';
 import { Technician } from '@/modules/technicians/types';
+import { toast } from 'sonner';
 
 interface CreateJobFormProps {
   customers: Customer[];
@@ -13,7 +14,6 @@ interface CreateJobFormProps {
 export function CreateJobForm({ customers, technicians }: CreateJobFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
 
   const selectedCustomer = customers.find((c) => c.id === selectedCustomerId);
@@ -21,17 +21,17 @@ export function CreateJobForm({ customers, technicians }: CreateJobFormProps) {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
-    setError('');
 
     const formData = new FormData(e.currentTarget);
     const result = await createJob(formData);
 
     setLoading(false);
     if (result.success) {
+      toast.success('Service ticket logged successfully!');
       setIsOpen(false);
       setSelectedCustomerId('');
     } else {
-      setError(result.error || 'Something went wrong');
+      toast.error(result.error || 'Failed to log service ticket');
     }
   }
 
@@ -58,12 +58,6 @@ export function CreateJobForm({ customers, technicians }: CreateJobFormProps) {
                 &times;
               </button>
             </div>
-
-            {error && (
-              <div className="p-3 bg-red-100 border border-red-300 text-red-700 text-xs rounded-md">
-                {error}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
