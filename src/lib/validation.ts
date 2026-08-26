@@ -22,3 +22,9 @@ export const jobSchema = z.object({
   serviceType: z.string().min(2, 'Service type is required'),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
 });
+
+export const locationSchema = z.object({
+  city: z.string().min(2, 'City name is required'),
+  area: z.string().min(2, 'Area/Locality name is required'),
+  pincode: z.string().min(3, 'Pincode must be at least 3 characters'),
+});

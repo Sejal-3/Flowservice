@@ -85,6 +85,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <span>🛠️</span>
               <span>Technicians</span>
             </Link>
+            <Link
+              href="/locations"
+              className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+            >
+              <span>📍</span>
+              <span>Service Locations</span>
+            </Link>
           </nav>
         </div>
 

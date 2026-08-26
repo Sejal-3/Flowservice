@@ -63,6 +63,7 @@ model Organization {
   jobs        Job[]
   invoices    Invoice[]
   reminders   Reminder[]
+  locations   Location[]
 }
 
 model User {
@@ -80,6 +81,22 @@ model User {
   technician     Technician?
 }
 
+model Location {
+  id             String               @id @default(uuid())
+  city           String
+  area           String
+  pincode        String
+  
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  
+  customers      Customer[]
+  technicians    TechnicianLocation[]
+}
+
 model Customer {
   id             String       @id @default(uuid())
   name           String
@@ -89,6 +106,9 @@ model Customer {
   serviceType    String       // e.g. "RO Water Purifier", "AC Maintenance", "Plumbing"
   gstin          String?      // Customer GSTIN if B2B
   notes          String?
+  
+  locationId     String?
+  location       Location?    @relation(fields: [locationId], references: [id], onDelete: SetNull)
   
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -101,19 +121,34 @@ model Customer {
 }
 
 model Technician {
-  id             String           @id @default(uuid())
-  userId         String           @unique
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String               @id @default(uuid())
+  userId         String               @unique
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   name           String
   phone          String
-  status         TechnicianStatus @default(AVAILABLE)
+  status         TechnicianStatus     @default(AVAILABLE)
+  active         Boolean              @default(true)
   
   organizationId String
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
   jobs           Job[]
+  locations      TechnicianLocation[]
+}
+
+model TechnicianLocation {
+  id           String     @id @default(uuid())
+  technicianId String
+  technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  
+  locationId   String
+  location     Location   @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  
+  assignedAt   DateTime   @default(now())
+
+  @@unique([technicianId, locationId])
 }
 
 model Job {
