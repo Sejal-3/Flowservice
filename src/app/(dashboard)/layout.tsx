@@ -1,6 +1,14 @@
 import Link from 'next/link';
+import { getSession } from '@/lib/auth';
+import { logoutUser } from '@/modules/auth/actions';
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+
+  const userName = session?.name || 'Office Admin';
+  const userEmail = session?.email || 'admin@apexwater.com';
+  const orgName = session?.organizationName || 'Apex Water Purifiers Co.';
+
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex">
       {/* Sidebar Navigation */}
@@ -11,11 +19,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               F
             </div>
             <div>
-              <h1 className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100">
-                FlowService
+              <h1 className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100 truncate max-w-[140px]">
+                {orgName}
               </h1>
               <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">
-                FSM SaaS MVP
+                FlowService FSM
               </p>
             </div>
           </div>
@@ -80,16 +88,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </nav>
         </div>
 
-        <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center font-bold text-xs">
-              AD
+        <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 flex items-center justify-between">
+          <div className="flex items-center space-x-3 overflow-hidden">
+            <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs shrink-0">
+              {userName.charAt(0)}
             </div>
-            <div>
-              <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Admin Staff</p>
-              <p className="text-[10px] text-zinc-500">admin@fsm.com</p>
+            <div className="overflow-hidden">
+              <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">{userName}</p>
+              <p className="text-[10px] text-zinc-500 truncate">{userEmail}</p>
             </div>
           </div>
+
+          <form action={logoutUser}>
+            <button
+              type="submit"
+              title="Sign Out"
+              className="p-1.5 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-lg text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition text-xs font-semibold"
+            >
+              🚪
+            </button>
+          </form>
         </div>
       </aside>
 
@@ -102,7 +120,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
           <div className="flex items-center space-x-4">
             <span className="inline-flex items-center px-2 py-1 rounded text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300">
-              Live Demo Ready
+              Authenticated Session
             </span>
           </div>
         </header>

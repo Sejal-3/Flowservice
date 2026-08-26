@@ -19,6 +19,34 @@ export async function getTechnicians() {
   }
 }
 
+export async function getTechnicianAssignedJobs() {
+  try {
+    const { userId, organizationId } = await getTenantContext();
+
+    const techProfile = await db.technician.findUnique({
+      where: { userId },
+    });
+
+    if (!techProfile) {
+      return { success: false, error: 'Technician profile not found' };
+    }
+
+    const jobs = await db.job.findMany({
+      where: {
+        organizationId,
+        technicianId: techProfile.id,
+      },
+      orderBy: { createdAt: 'desc' },
+      include: { customer: true },
+    });
+
+    return { success: true, data: jobs, technician: techProfile };
+  } catch (error) {
+    console.error('Failed to fetch technician jobs:', error);
+    return { success: false, error: 'Could not load technician assignments' };
+  }
+}
+
 export async function createTechnician(formData: FormData) {
   const { organizationId } = await getTenantContext();
 

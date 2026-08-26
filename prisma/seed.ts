@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -11,6 +12,8 @@ async function main() {
   await prisma.customer.deleteMany();
   await prisma.user.deleteMany();
   await prisma.organization.deleteMany();
+
+  const defaultPasswordHash = await bcrypt.hash('password123', 10);
 
   console.log('Seeding Organizations...');
   const org1 = await prisma.organization.create({
@@ -32,6 +35,7 @@ async function main() {
     data: {
       name: 'Apex Admin Staff',
       email: 'admin@apexwater.com',
+      password: defaultPasswordHash,
       role: 'ADMIN',
       organizationId: org1.id,
     },
@@ -41,6 +45,7 @@ async function main() {
     data: {
       name: 'Alex Johnson',
       email: 'alex@apexwater.com',
+      password: defaultPasswordHash,
       role: 'TECHNICIAN',
       organizationId: org1.id,
     },
@@ -50,7 +55,7 @@ async function main() {
     data: {
       userId: techUser1.id,
       name: techUser1.name,
-      phone: '+1 555-0101',
+      phone: '+91 98765 43210',
       status: 'AVAILABLE',
       organizationId: org1.id,
     },
@@ -59,7 +64,7 @@ async function main() {
   const customer1 = await prisma.customer.create({
     data: {
       name: 'Green Villa Residency',
-      phone: '+1 555-0199',
+      phone: '+91 98765 00001',
       email: 'contact@greenvilla.com',
       address: '742 Evergreen Terrace, Sector 4',
       serviceType: 'RO Water Purifier',
@@ -87,7 +92,28 @@ async function main() {
     data: {
       name: 'Metro AC Manager',
       email: 'admin@metroac.com',
+      password: defaultPasswordHash,
       role: 'ADMIN',
+      organizationId: org2.id,
+    },
+  });
+
+  const techUser2 = await prisma.user.create({
+    data: {
+      name: 'Rahul Sharma',
+      email: 'rahul@metroac.com',
+      password: defaultPasswordHash,
+      role: 'TECHNICIAN',
+      organizationId: org2.id,
+    },
+  });
+
+  await prisma.technician.create({
+    data: {
+      userId: techUser2.id,
+      name: techUser2.name,
+      phone: '+91 98765 44444',
+      status: 'AVAILABLE',
       organizationId: org2.id,
     },
   });
@@ -95,7 +121,7 @@ async function main() {
   const customer2 = await prisma.customer.create({
     data: {
       name: 'Horizon Shopping Mall',
-      phone: '+1 555-0999',
+      phone: '+91 98765 99999',
       email: 'facility@horizon.com',
       address: '404 Commerce Boulevard',
       serviceType: 'AC Maintenance',
